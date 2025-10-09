@@ -1,1 +1,4 @@
 rootProject.name = "fc3-admin-catalog"
+include("domain")
+include("application")
+include("infrastructure")
