@@ -1,5 +1,7 @@
 package com.fullcycle.admin.catalog.domain;
 
+import com.fullcycle.admin.catalog.domain.validation.ValidationHandler;
+
 import java.util.Objects;
 
 public abstract class Entity<ID extends Identifier> {
@@ -9,6 +11,8 @@ public abstract class Entity<ID extends Identifier> {
     protected Entity(final ID id) {
         this.id = Objects.requireNonNull(id, "'id' should not be null");
     }
+
+    public abstract void validate(ValidationHandler handler);
 
     public ID getId() {
         return id;
