@@ -127,7 +127,7 @@ class CategoryTest {
     @Test
     void givenAValidFalseIsActive_whenCallNewCategoryAndValidate_thenInstantiateACategory() {
         final var expectedName = "Films";
-        final var expectedDescription = "  ";
+        final var expectedDescription = "The most popular category";
         final var expectedIsActive = false;
 
         final var category = Category.create(expectedName, expectedDescription, expectedIsActive);
@@ -147,7 +147,7 @@ class CategoryTest {
     @Test
     void givenAValidActiveCategory_whenCallDeactivate_thenReturnCategoryDeactivated() {
         final var expectedName = "Films";
-        final var expectedDescription = "  ";
+        final var expectedDescription = "The most popular category";
         final var expectedIsActive = false;
 
         final var activatedCategory = Category.create(expectedName, expectedDescription, true);
@@ -177,7 +177,7 @@ class CategoryTest {
     @Test
     void givenAValidInactiveCategory_whenCallActivate_thenReturnCategoryActivated() {
         final var expectedName = "Films";
-        final var expectedDescription = "  ";
+        final var expectedDescription = "The most popular category";
         final var expectedIsActive = true;
 
         final var deactivatedCategory = Category.create(expectedName, expectedDescription, false);
@@ -202,5 +202,89 @@ class CategoryTest {
         assertEquals(createdAt, activatedCategory.getCreatedAt());
         assertTrue(activatedCategory.getUpdatedAt().isAfter(updatedAt));
         assertNull(activatedCategory.getDeletedAt());
+    }
+
+    @Test
+    void givenAValidCategory_whenCallUpdate_thenReturnUpdatedDeactivatedCategory() {
+        final var expectedName = "Series";
+        final var expectedDescription = "The most popular series";
+        final var expectedIsActive = true;
+
+        final var deactivatedCategory = Category.create("Films", "The most popular category", false);
+
+        assertDoesNotThrow(() -> deactivatedCategory.validate(new ThrowsValidationHandler()));
+
+        final var createdAt = deactivatedCategory.getCreatedAt();
+        final var updatedAt = deactivatedCategory.getUpdatedAt();
+
+        assertFalse(deactivatedCategory.isActive());
+        assertNotNull(deactivatedCategory.getDeletedAt());
+
+        final var updatedCategory = deactivatedCategory.update(expectedName, expectedDescription, expectedIsActive);
+
+        assertDoesNotThrow(() -> updatedCategory.validate(new ThrowsValidationHandler()));
+
+        assertNotNull(updatedCategory);
+        assertEquals(deactivatedCategory.getId(), updatedCategory.getId());
+        assertEquals(expectedName, updatedCategory.getName());
+        assertEquals(expectedDescription, updatedCategory.getDescription());
+        assertEquals(expectedIsActive, updatedCategory.isActive());
+        assertEquals(createdAt, updatedCategory.getCreatedAt());
+        assertTrue(updatedCategory.getUpdatedAt().isAfter(updatedAt));
+        assertNull(updatedCategory.getDeletedAt());
+    }
+
+    @Test
+    void givenAValidInactivatedCategory_whenCallUpdate_thenReturnUpdatedActivatedCategory() {
+        final var expectedName = "Series";
+        final var expectedDescription = "The most popular series";
+        final var expectedIsActive = false;
+
+        final var activatedCategory = Category.create("Films", "The most popular category", true);
+
+        assertDoesNotThrow(() -> activatedCategory.validate(new ThrowsValidationHandler()));
+
+        final var createdAt = activatedCategory.getCreatedAt();
+        final var updatedAt = activatedCategory.getUpdatedAt();
+
+        assertTrue(activatedCategory.isActive());
+        assertNull(activatedCategory.getDeletedAt());
+
+        final var updatedCategory = activatedCategory.update(expectedName, expectedDescription, expectedIsActive);
+
+        assertDoesNotThrow(() -> updatedCategory.validate(new ThrowsValidationHandler()));
+
+        assertNotNull(updatedCategory);
+        assertEquals(activatedCategory.getId(), updatedCategory.getId());
+        assertEquals(expectedName, updatedCategory.getName());
+        assertEquals(expectedDescription, updatedCategory.getDescription());
+        assertEquals(expectedIsActive, updatedCategory.isActive());
+        assertEquals(createdAt, updatedCategory.getCreatedAt());
+        assertTrue(updatedCategory.getUpdatedAt().isAfter(updatedAt));
+        assertNotNull(updatedCategory.getDeletedAt());
+    }
+
+    @Test
+    void givenAValidInactivatedCategory_whenCallUpdateWithInvalidParams_thenReturnUpdatedCategory() {
+        final var expectedDescription = "The most popular series";
+        final var expectedIsActive = true;
+
+        final var category = Category.create("Films", "The most popular category", expectedIsActive);
+
+        assertDoesNotThrow(() -> category.validate(new ThrowsValidationHandler()));
+
+        final var createdAt = category.getCreatedAt();
+        final var updatedAt = category.getUpdatedAt();
+
+        final var updatedCategory = category.update(null, expectedDescription, expectedIsActive);
+
+        assertNotNull(updatedCategory);
+        assertEquals(category.getId(), updatedCategory.getId());
+        assertNull(updatedCategory.getName());
+        assertEquals(expectedDescription, updatedCategory.getDescription());
+        assertEquals(expectedIsActive, updatedCategory.isActive());
+        assertEquals(createdAt, updatedCategory.getCreatedAt());
+        assertTrue(updatedCategory.getUpdatedAt().isAfter(updatedAt));
+        assertNull(updatedCategory.getDeletedAt());
     }
 }
