@@ -6,9 +6,11 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CategoryTest {
 
@@ -140,5 +142,65 @@ class CategoryTest {
         assertNotNull(category.getCreatedAt());
         assertNotNull(category.getUpdatedAt());
         assertNotNull(category.getDeletedAt());
+    }
+
+    @Test
+    void givenAValidActiveCategory_whenCallDeactivate_thenReturnCategoryDeactivated() {
+        final var expectedName = "Films";
+        final var expectedDescription = "  ";
+        final var expectedIsActive = false;
+
+        final var activatedCategory = Category.create(expectedName, expectedDescription, true);
+
+        assertDoesNotThrow(() -> activatedCategory.validate(new ThrowsValidationHandler()));
+
+        final var createdAt = activatedCategory.getCreatedAt();
+        final var updatedAt = activatedCategory.getUpdatedAt();
+
+        assertTrue(activatedCategory.isActive());
+        assertNull(activatedCategory.getDeletedAt());
+
+        final var deactivatedCategory = activatedCategory.deactivate();
+
+        assertDoesNotThrow(() -> deactivatedCategory.validate(new ThrowsValidationHandler()));
+
+        assertNotNull(deactivatedCategory);
+        assertEquals(activatedCategory.getId(), deactivatedCategory.getId());
+        assertEquals(expectedName, deactivatedCategory.getName());
+        assertEquals(expectedDescription, deactivatedCategory.getDescription());
+        assertEquals(expectedIsActive, deactivatedCategory.isActive());
+        assertEquals(createdAt, deactivatedCategory.getCreatedAt());
+        assertTrue(deactivatedCategory.getUpdatedAt().isAfter(updatedAt));
+        assertNotNull(deactivatedCategory.getDeletedAt());
+    }
+
+    @Test
+    void givenAValidInactiveCategory_whenCallActivate_thenReturnCategoryActivated() {
+        final var expectedName = "Films";
+        final var expectedDescription = "  ";
+        final var expectedIsActive = true;
+
+        final var deactivatedCategory = Category.create(expectedName, expectedDescription, false);
+
+        assertDoesNotThrow(() -> deactivatedCategory.validate(new ThrowsValidationHandler()));
+
+        final var createdAt = deactivatedCategory.getCreatedAt();
+        final var updatedAt = deactivatedCategory.getUpdatedAt();
+
+        assertFalse(deactivatedCategory.isActive());
+        assertNotNull(deactivatedCategory.getDeletedAt());
+
+        final var activatedCategory = deactivatedCategory.activate();
+
+        assertDoesNotThrow(() -> activatedCategory.validate(new ThrowsValidationHandler()));
+
+        assertNotNull(activatedCategory);
+        assertEquals(deactivatedCategory.getId(), activatedCategory.getId());
+        assertEquals(expectedName, activatedCategory.getName());
+        assertEquals(expectedDescription, activatedCategory.getDescription());
+        assertEquals(expectedIsActive, activatedCategory.isActive());
+        assertEquals(createdAt, activatedCategory.getCreatedAt());
+        assertTrue(activatedCategory.getUpdatedAt().isAfter(updatedAt));
+        assertNull(activatedCategory.getDeletedAt());
     }
 }
