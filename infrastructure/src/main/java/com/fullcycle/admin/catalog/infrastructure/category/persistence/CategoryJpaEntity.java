@@ -14,7 +14,6 @@ import java.time.Instant;
 public class CategoryJpaEntity {
 
     @Id
-    @Column(name = "id", nullable = false, unique = true, columnDefinition = "BINARY(16)")
     private String id;
 
     @Column(name = "name", nullable = false)

@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS category
 (
-    id          BINARY(16)   NOT NULL PRIMARY KEY,
+    id VARCHAR(36) NOT NULL PRIMARY KEY,
     name        VARCHAR(255) NOT NULL,
     description VARCHAR(400) NULL,
     active      BOOLEAN      NOT NULL DEFAULT TRUE,
