@@ -1,0 +1,5 @@
+mysql:
+  url: ${DATABASE_MYSQL_USERNAME:localhost:3306}
+  schema: ${DATABASE_MYSQL_SCHEMA:adm_videos}
+  username: ${DATABASE_MYSQL_USERNAME:root}
+  password: ${DATABASE_MYSQL_PASSWORD:123456}
