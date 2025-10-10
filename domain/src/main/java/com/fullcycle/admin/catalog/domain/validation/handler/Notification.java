@@ -23,6 +23,10 @@ public class Notification implements ValidationHandler {
         return new Notification(new ArrayList<>()).append(error);
     }
 
+    public static Notification create(final Throwable throwable) {
+        return create(new Error(throwable.getMessage()));
+    }
+
     @Override
     public Notification append(final Error error) {
         this.errors.add(error);

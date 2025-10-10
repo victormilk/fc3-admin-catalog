@@ -1,7 +1,6 @@
 package com.fullcycle.admin.catalog.application.category.create;
 
 import com.fullcycle.admin.catalog.domain.category.CategoryGateway;
-import com.fullcycle.admin.catalog.domain.exceptions.DomainException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -12,7 +11,6 @@ import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.AdditionalAnswers.returnsFirstArg;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
@@ -40,7 +38,7 @@ class DefaultCreateCategoryUseCaseTest {
 
         final var command = CreateCategoryCommand.with(expectedName, expectedDescription, expectedIsActive);
 
-        final var output = useCase.execute(command);
+        final var output = useCase.execute(command).get();
 
         assertNotNull(output);
         assertNotNull(output.id());
@@ -65,10 +63,10 @@ class DefaultCreateCategoryUseCaseTest {
 
         final var command = CreateCategoryCommand.with(null, expectedDescription, expectedIsActive);
 
-        final var exception = assertThrows(DomainException.class, () -> useCase.execute(command));
+        final var notification = useCase.execute(command).getLeft();
 
-        assertEquals(expectedErrorMessage, exception.getErrors().getFirst().message());
-        assertEquals(expectedCount, exception.getErrors().size());
+        assertEquals(expectedErrorMessage, notification.getErrors().getFirst().message());
+        assertEquals(expectedCount, notification.getErrors().size());
 
         verify(categoryGateway, never()).create(any());
     }
@@ -83,7 +81,7 @@ class DefaultCreateCategoryUseCaseTest {
 
         final var command = CreateCategoryCommand.with(expectedName, expectedDescription, expectedIsActive);
 
-        final var output = useCase.execute(command);
+        final var output = useCase.execute(command).get();
 
         assertNotNull(output);
         assertNotNull(output.id());
@@ -102,6 +100,7 @@ class DefaultCreateCategoryUseCaseTest {
     @Test
     void givenAValidCommand_whenGatewayThrowsRandomException_shouldReturnAException() {
         final var expectedErrorMessage = "Gateway error";
+        final var expectedErrorCount = 1;
         final var expectedName = "Films";
         final var expectedDescription = "The most popular category";
         final var expectedIsActive = true;
@@ -110,9 +109,10 @@ class DefaultCreateCategoryUseCaseTest {
 
         final var command = CreateCategoryCommand.with(expectedName, expectedDescription, expectedIsActive);
 
-        final var exception = assertThrows(IllegalStateException.class, () -> useCase.execute(command));
+        final var notification = useCase.execute(command).getLeft();
 
-        assertEquals(expectedErrorMessage, exception.getMessage());
+        assertEquals(expectedErrorMessage, notification.getErrors().getFirst().message());
+        assertEquals(expectedErrorCount, notification.getErrors().size());
 
         verify(categoryGateway, times(1)).create(argThat(category ->
                 Objects.equals(expectedName, category.getName())
