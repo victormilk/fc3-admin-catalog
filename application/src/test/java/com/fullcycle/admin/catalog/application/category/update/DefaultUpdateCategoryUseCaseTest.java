@@ -38,7 +38,7 @@ class DefaultUpdateCategoryUseCaseTest {
         final var expectedDescription = "The most popular category";
         final var expectedIsActive = true;
 
-        when(categoryGateway.findBy(eq(expectedID))).thenReturn(Optional.of(category));
+        when(categoryGateway.findBy(eq(expectedID))).thenReturn(Optional.of(category.clone()));
         when(categoryGateway.update(any())).thenAnswer(returnsFirstArg());
 
         final var command = UpdateCategoryCommand.with(expectedID.getValue(), expectedName, expectedDescription, expectedIsActive);
@@ -56,7 +56,7 @@ class DefaultUpdateCategoryUseCaseTest {
                         && Objects.equals(expectedIsActive, updatedCategory.isActive())
                         && Objects.equals(expectedID, updatedCategory.getId())
                         && Objects.equals(category.getCreatedAt(), updatedCategory.getCreatedAt())
-                        && updatedCategory.getUpdatedAt().equals(category.getUpdatedAt()) // TODO: Fix assertion
+                        && updatedCategory.getUpdatedAt().isAfter(category.getUpdatedAt())
                         && Objects.isNull(category.getDeletedAt())));
     }
 }
