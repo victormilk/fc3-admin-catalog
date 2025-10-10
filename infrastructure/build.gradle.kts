@@ -1,5 +1,8 @@
 plugins {
     id("java")
+    id("application")
+    id("org.springframework.boot") version "3.5.6"
+    id("io.spring.dependency-management") version "1.1.7"
 }
 
 group = "com.fullcycle.admin.catalog.infrastructure"
@@ -13,9 +16,17 @@ dependencies {
     implementation(project(":domain"))
     implementation(project(":application"))
 
-    testImplementation(platform("org.junit:junit-bom:5.10.0"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    implementation("org.springframework.boot:spring-boot-starter-web") {
+        exclude(module = "spring-boot-starter-tomcat")
+    }
+    implementation("org.springframework.boot:spring-boot-starter-undertow")
+
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
+}
+
+tasks.bootJar {
+    archiveFileName.set("application.jar")
+    destinationDirectory.set(file("${rootProject.layout.buildDirectory.get()}/libs"))
 }
 
 tasks.test {
