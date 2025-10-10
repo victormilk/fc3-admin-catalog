@@ -12,3 +12,10 @@ server:
 spring:
   profiles:
     default: development
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:mysql://${mysql.url}/${mysql.schema}?useSSL=true&serverTimezone=UTC&characterEncoding=UTF-8
+    username: ${mysql.username}
+    password: ${mysql.password}
