@@ -1,0 +1,47 @@
+package com.fullcycle.admin.catalog.infrastructure.category;
+
+import com.fullcycle.admin.catalog.domain.category.Category;
+import com.fullcycle.admin.catalog.domain.category.CategoryGateway;
+import com.fullcycle.admin.catalog.domain.category.CategoryID;
+import com.fullcycle.admin.catalog.domain.category.CategorySearchQuery;
+import com.fullcycle.admin.catalog.domain.pagination.Pagination;
+import com.fullcycle.admin.catalog.infrastructure.category.persistence.CategoryRepository;
+import org.springframework.stereotype.Component;
+
+import java.util.Objects;
+import java.util.Optional;
+
+@Component
+public class CategoryMySQLGateway implements CategoryGateway {
+
+    private final CategoryRepository categoryRepository;
+
+    public CategoryMySQLGateway(final CategoryRepository categoryRepository) {
+        this.categoryRepository = Objects.requireNonNull(categoryRepository);
+    }
+
+    @Override
+    public Category create(Category category) {
+        throw new UnsupportedOperationException("Not yet implemented");
+    }
+
+    @Override
+    public void deleteBy(CategoryID id) {
+
+    }
+
+    @Override
+    public Optional<Category> findBy(CategoryID id) {
+        return Optional.empty();
+    }
+
+    @Override
+    public Category update(Category category) {
+        return null;
+    }
+
+    @Override
+    public Pagination<Category> findAll(CategorySearchQuery query) {
+        return null;
+    }
+}
