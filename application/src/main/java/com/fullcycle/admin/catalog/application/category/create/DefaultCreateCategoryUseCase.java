@@ -2,7 +2,7 @@ package com.fullcycle.admin.catalog.application.category.create;
 
 import com.fullcycle.admin.catalog.domain.category.Category;
 import com.fullcycle.admin.catalog.domain.category.CategoryGateway;
-import com.fullcycle.admin.catalog.domain.validation.handler.ThrowsValidationHandler;
+import com.fullcycle.admin.catalog.domain.validation.handler.Notification;
 
 import java.util.Objects;
 
@@ -17,8 +17,13 @@ public class DefaultCreateCategoryUseCase extends CreateCategoryUseCase {
     @Override
     public CreateCategoryOutput execute(final CreateCategoryCommand command) {
         final var category = Category.create(command.name(), command.description(), command.active());
-        category.validate(new ThrowsValidationHandler());
-        this.categoryGateway.create(category);
-        return CreateCategoryOutput.from(category);
+        final var notification = Notification.create();
+        category.validate(notification);
+
+        if (notification.hasErrors()) {
+
+        }
+
+        return CreateCategoryOutput.from(this.categoryGateway.create(category));
     }
 }
