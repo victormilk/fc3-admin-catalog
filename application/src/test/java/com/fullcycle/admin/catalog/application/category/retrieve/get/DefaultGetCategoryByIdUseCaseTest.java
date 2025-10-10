@@ -1,4 +1,4 @@
-package com.fullcycle.admin.catalog.application.category.retrieve;
+package com.fullcycle.admin.catalog.application.category.retrieve.get;
 
 import com.fullcycle.admin.catalog.domain.category.Category;
 import com.fullcycle.admin.catalog.domain.category.CategoryGateway;
@@ -36,7 +36,7 @@ class DefaultGetCategoryByIdUseCaseTest {
     }
 
     @Test
-    void givenAValidID_whenCallsGetCategory_shouldReturnCategory() {
+    void givenAValidID_whenCallsGetCategory_thenShouldReturnCategory() {
         final var expectedName = "Films";
         final var expectedDescription = "The most popular category";
         final var expectedIsActive = true;
@@ -61,7 +61,7 @@ class DefaultGetCategoryByIdUseCaseTest {
 
 
     @Test
-    void givenAnInvalidID_whenCallsGetCategory_shouldReturnNotFoundException() {
+    void givenAnInvalidID_whenCallsGetCategory_thenShouldReturnNotFoundException() {
         final var expectedErrorMessage = "Category with ID 123 was not found";
         final var expectedID = CategoryID.from("123");
 
@@ -75,7 +75,7 @@ class DefaultGetCategoryByIdUseCaseTest {
     }
 
     @Test
-    void givenAValidId_whenGatewayThrowsRandomException_shouldReturnAException() {
+    void givenAValidId_whenGatewayThrowsRandomException_thenShouldReturnAException() {
         final var expectedErrorMessage = "Gateway error";
         final var expectedID = CategoryID.from("123");
 

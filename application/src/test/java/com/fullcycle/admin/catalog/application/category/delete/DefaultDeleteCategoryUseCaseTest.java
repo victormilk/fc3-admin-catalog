@@ -35,7 +35,7 @@ class DefaultDeleteCategoryUseCaseTest {
     }
 
     @Test
-    void givenAValidID_whenCallsDeleteCategory_shouldBeOk() {
+    void givenAValidID_whenCallsDeleteCategory_thenShouldBeOk() {
         final var category = Category.create("Films", "The most popular category", true);
         final var expectedID = category.getId();
 
@@ -47,7 +47,7 @@ class DefaultDeleteCategoryUseCaseTest {
     }
 
     @Test
-    void givenAnInvalidID_whenCallsDeleteCategory_shouldBeOk() {
+    void givenAnInvalidID_whenCallsDeleteCategory_thenShouldBeOk() {
         final var expectedID = CategoryID.from("123");
 
         doNothing().when(categoryGateway).deleteBy(eq(expectedID));
@@ -58,7 +58,7 @@ class DefaultDeleteCategoryUseCaseTest {
     }
 
     @Test
-    void givenAValidID_whenGatewayThrowsRandomException_shouldReturnAException() {
+    void givenAValidID_whenGatewayThrowsRandomException_thenShouldReturnAException() {
         final var expectedErrorMessage = "Gateway error";
         final var category = Category.create("Films", "The most popular category", true);
         final var expectedID = category.getId();

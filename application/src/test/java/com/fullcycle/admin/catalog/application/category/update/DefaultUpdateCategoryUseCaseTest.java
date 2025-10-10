@@ -44,7 +44,7 @@ class DefaultUpdateCategoryUseCaseTest {
     }
 
     @Test
-    void givenAValidCommand_whenCallsUpdateCategory_shouldReturnCategoryID() {
+    void givenAValidCommand_whenCallsUpdateCategory_thenShouldReturnCategoryID() {
         final var category = Category.create("Film", null, true);
 
         final var expectedID = category.getId();
@@ -75,7 +75,7 @@ class DefaultUpdateCategoryUseCaseTest {
     }
 
     @Test
-    void givenAInvalidName_whenCallsUpdateCategory_shouldReturnDomainException() {
+    void givenAInvalidName_whenCallsUpdateCategory_thenShouldReturnDomainException() {
         final var expectedCount = 1;
         final var expectedErrorMessage = "'name' should not be null";
         final var category = Category.create("Film", null, true);
@@ -96,7 +96,7 @@ class DefaultUpdateCategoryUseCaseTest {
     }
 
     @Test
-    void givenAValidInactivateCommand_whenCallsUpdateCategory_shouldReturnInactiveCategoryID() {
+    void givenAValidInactivateCommand_whenCallsUpdateCategory_thenShouldReturnInactiveCategoryID() {
         final var category = Category.create("Film", null, true);
 
         final var expectedID = category.getId();
@@ -130,7 +130,7 @@ class DefaultUpdateCategoryUseCaseTest {
     }
 
     @Test
-    void givenAValidCommand_whenGatewayThrowsRandomException_shouldReturnAException() {
+    void givenAValidCommand_whenGatewayThrowsRandomException_thenShouldReturnAException() {
         final var expectedErrorCount = 1;
         final var expectedErrorMessage = "Gateway error";
         final var category = Category.create("Film", null, true);
@@ -163,7 +163,7 @@ class DefaultUpdateCategoryUseCaseTest {
     }
 
     @Test
-    void givenACommandWithInvalidID_whenCallsUpdateCategory_shouldReturnNotFoundException() {
+    void givenACommandWithInvalidID_whenCallsUpdateCategory_thenShouldReturnNotFoundException() {
         final var expectedID = CategoryID.from("123");
         final var expectedErrorCount = 1;
         final var expectedErrorMessage = "Category with ID 123 was not found";

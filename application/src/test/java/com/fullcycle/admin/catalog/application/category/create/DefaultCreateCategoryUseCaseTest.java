@@ -36,7 +36,7 @@ class DefaultCreateCategoryUseCaseTest {
     }
 
     @Test
-    void givenAValidCommand_whenCallsCreateCategory_shouldReturnCategoryID() {
+    void givenAValidCommand_whenCallsCreateCategory_thenShouldReturnCategoryID() {
         final var expectedName = "Films";
         final var expectedDescription = "The most popular category";
         final var expectedIsActive = true;
@@ -62,7 +62,7 @@ class DefaultCreateCategoryUseCaseTest {
     }
 
     @Test
-    void givenAInvalidName_whenCallsCreateCategory_shouldReturnDomainException() {
+    void givenAInvalidName_whenCallsCreateCategory_thenShouldReturnDomainException() {
         final var expectedErrorMessage = "'name' should not be null";
         final var expectedCount = 1;
         final var expectedDescription = "The most popular category";
@@ -79,7 +79,7 @@ class DefaultCreateCategoryUseCaseTest {
     }
 
     @Test
-    void givenAValidCommandWithInactiveCategory_whenCallsCreateCategory_shouldReturnInactiveCategoryID() {
+    void givenAValidCommandWithInactiveCategory_whenCallsCreateCategory_thenShouldReturnInactiveCategoryID() {
         final var expectedName = "Films";
         final var expectedDescription = "The most popular category";
         final var expectedIsActive = false;
@@ -105,7 +105,7 @@ class DefaultCreateCategoryUseCaseTest {
     }
 
     @Test
-    void givenAValidCommand_whenGatewayThrowsRandomException_shouldReturnAException() {
+    void givenAValidCommand_whenGatewayThrowsRandomException_thenShouldReturnAException() {
         final var expectedErrorMessage = "Gateway error";
         final var expectedErrorCount = 1;
         final var expectedName = "Films";

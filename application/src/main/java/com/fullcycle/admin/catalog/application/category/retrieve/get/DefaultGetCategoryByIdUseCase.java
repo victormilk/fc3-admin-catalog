@@ -1,4 +1,4 @@
-package com.fullcycle.admin.catalog.application.category.retrieve;
+package com.fullcycle.admin.catalog.application.category.retrieve.get;
 
 import com.fullcycle.admin.catalog.domain.category.CategoryGateway;
 import com.fullcycle.admin.catalog.domain.category.CategoryID;
