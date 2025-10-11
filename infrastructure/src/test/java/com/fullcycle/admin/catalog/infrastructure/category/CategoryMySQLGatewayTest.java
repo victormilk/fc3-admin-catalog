@@ -71,6 +71,15 @@ class CategoryMySQLGatewayTest {
 
         assertEquals(1, categoryRepository.count());
 
+        final var opOldPersistedCategory = categoryRepository.findById(category.getId().getValue());
+        assertTrue(opOldPersistedCategory.isPresent());
+
+        final var oldPersistedCategory = opOldPersistedCategory.get();
+
+        assertEquals("Film", oldPersistedCategory.getName());
+        assertNull(oldPersistedCategory.getDescription());
+        assertEquals(expectedIsActive, oldPersistedCategory.isActive());
+
         final var updatedCategory = category.clone().update(expectedName, expectedDescription, expectedIsActive);
         final var actualCategory = categoryGateway.update(updatedCategory);
 
