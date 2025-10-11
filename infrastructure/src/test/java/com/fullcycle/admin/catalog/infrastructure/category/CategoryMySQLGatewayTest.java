@@ -2,11 +2,14 @@ package com.fullcycle.admin.catalog.infrastructure.category;
 
 import com.fullcycle.admin.catalog.domain.category.Category;
 import com.fullcycle.admin.catalog.domain.category.CategoryID;
+import com.fullcycle.admin.catalog.domain.category.CategorySearchQuery;
 import com.fullcycle.admin.catalog.infrastructure.MySQLGatewayTest;
 import com.fullcycle.admin.catalog.infrastructure.category.persistence.CategoryJpaEntity;
 import com.fullcycle.admin.catalog.infrastructure.category.persistence.CategoryRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -168,5 +171,162 @@ class CategoryMySQLGatewayTest {
         final var opPersistedCategory = categoryGateway.findBy(CategoryID.from("empty"));
 
         assertTrue(opPersistedCategory.isEmpty());
+    }
+
+    @Test
+    void givenPrePersistedCategories_whenCallsFindAll_thenShouldReturnPaginated() {
+        final var expectedPage = 0;
+        final var expectedPerPage = 1;
+        final var expectedTotal = 3;
+
+        final var films = Category.create("Films", null, true);
+        final var series = Category.create("Series", null, true);
+        final var documentaries = Category.create("Documentaries", null, true);
+
+        assertEquals(0, categoryRepository.count());
+
+        categoryRepository.saveAll(List.of(
+                CategoryJpaEntity.from(films),
+                CategoryJpaEntity.from(series),
+                CategoryJpaEntity.from(documentaries)
+        ));
+
+        assertEquals(3, categoryRepository.count());
+
+        final var query = new CategorySearchQuery(0, 1, "", "name", "asc");
+        final var result = categoryGateway.findAll(query);
+
+        assertEquals(expectedPage, result.currentPage());
+        assertEquals(expectedPerPage, result.perPage());
+        assertEquals(expectedTotal, result.total());
+        assertEquals(expectedPerPage, result.items().size());
+        assertEquals(documentaries.getId(), result.items().getFirst().getId());
+    }
+
+    @Test
+    void givenEmptyCategoriesTable_whenCallsFindAll_thenShouldReturnEmptyPage() {
+        final var expectedPage = 0;
+        final var expectedPerPage = 1;
+        final var expectedTotal = 0;
+
+        assertEquals(0, categoryRepository.count());
+
+        final var query = new CategorySearchQuery(0, 1, "", "name", "asc");
+        final var result = categoryGateway.findAll(query);
+
+        assertEquals(expectedPage, result.currentPage());
+        assertEquals(expectedPerPage, result.perPage());
+        assertEquals(expectedTotal, result.total());
+        assertEquals(expectedTotal, result.items().size());
+    }
+
+    @Test
+    void givenFollowPagination_whenCallsFindAll_thenShouldReturnPaginated() {
+        var expectedPage = 0;
+        final var expectedPerPage = 1;
+        final var expectedTotal = 3;
+
+        final var films = Category.create("Films", null, true);
+        final var series = Category.create("Series", null, true);
+        final var documentaries = Category.create("Documentaries", null, true);
+
+        assertEquals(0, categoryRepository.count());
+
+        categoryRepository.saveAll(List.of(
+                CategoryJpaEntity.from(films),
+                CategoryJpaEntity.from(series),
+                CategoryJpaEntity.from(documentaries)
+        ));
+
+        assertEquals(3, categoryRepository.count());
+
+        var query = new CategorySearchQuery(0, 1, "", "name", "asc");
+        var result = categoryGateway.findAll(query);
+
+        assertEquals(expectedPage, result.currentPage());
+        assertEquals(expectedPerPage, result.perPage());
+        assertEquals(expectedTotal, result.total());
+        assertEquals(expectedPerPage, result.items().size());
+        assertEquals(documentaries.getId(), result.items().getFirst().getId());
+
+        expectedPage = 1;
+        query = new CategorySearchQuery(1, 1, "", "name", "asc");
+        result = categoryGateway.findAll(query);
+
+        assertEquals(expectedPage, result.currentPage());
+        assertEquals(expectedPerPage, result.perPage());
+        assertEquals(expectedTotal, result.total());
+        assertEquals(expectedPerPage, result.items().size());
+        assertEquals(films.getId(), result.items().getFirst().getId());
+
+        expectedPage = 2;
+        query = new CategorySearchQuery(2, 1, "", "name", "asc");
+        result = categoryGateway.findAll(query);
+
+        assertEquals(expectedPage, result.currentPage());
+        assertEquals(expectedPerPage, result.perPage());
+        assertEquals(expectedTotal, result.total());
+        assertEquals(expectedPerPage, result.items().size());
+        assertEquals(series.getId(), result.items().getFirst().getId());
+    }
+
+    @Test
+    void givenPrePersistedCategoriesAndDocAsTerms_whenCallsFindAllAndTermsMatchesCategoryName_thenShouldReturnPaginated() {
+        final var expectedPage = 0;
+        final var expectedPerPage = 1;
+        final var expectedTotal = 1;
+
+        final var films = Category.create("Films", null, true);
+        final var series = Category.create("Series", null, true);
+        final var documentaries = Category.create("Documentaries", null, true);
+
+        assertEquals(0, categoryRepository.count());
+
+        categoryRepository.saveAll(List.of(
+                CategoryJpaEntity.from(films),
+                CategoryJpaEntity.from(series),
+                CategoryJpaEntity.from(documentaries)
+        ));
+
+        assertEquals(3, categoryRepository.count());
+
+        final var query = new CategorySearchQuery(0, 1, "doc", "name", "asc");
+        final var result = categoryGateway.findAll(query);
+
+        assertEquals(expectedPage, result.currentPage());
+        assertEquals(expectedPerPage, result.perPage());
+        assertEquals(expectedTotal, result.total());
+        assertEquals(expectedPerPage, result.items().size());
+        assertEquals(documentaries.getId(), result.items().getFirst().getId());
+    }
+
+    @Test
+    void givenPrePersistedCategoriesAndMostPopularAsTerms_whenCallsFindAllAndTermsMatchesCategoryDescription_thenShouldReturnPaginated() {
+        final var expectedPage = 0;
+        final var expectedPerPage = 1;
+        final var expectedTotal = 1;
+
+        final var films = Category.create("Films", "The most popular category", true);
+        final var series = Category.create("Series", "One of popular category", true);
+        final var documentaries = Category.create("Documentaries", "The less popular category", true);
+
+        assertEquals(0, categoryRepository.count());
+
+        categoryRepository.saveAll(List.of(
+                CategoryJpaEntity.from(films),
+                CategoryJpaEntity.from(series),
+                CategoryJpaEntity.from(documentaries)
+        ));
+
+        assertEquals(3, categoryRepository.count());
+
+        final var query = new CategorySearchQuery(0, 1, "MOST POPULAR", "name", "asc");
+        final var result = categoryGateway.findAll(query);
+
+        assertEquals(expectedPage, result.currentPage());
+        assertEquals(expectedPerPage, result.perPage());
+        assertEquals(expectedTotal, result.total());
+        assertEquals(expectedPerPage, result.items().size());
+        assertEquals(films.getId(), result.items().getFirst().getId());
     }
 }
