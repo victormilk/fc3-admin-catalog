@@ -5,6 +5,7 @@ import com.fullcycle.admin.catalog.domain.category.CategoryGateway;
 import com.fullcycle.admin.catalog.domain.category.CategoryID;
 import com.fullcycle.admin.catalog.domain.category.CategorySearchQuery;
 import com.fullcycle.admin.catalog.domain.pagination.Pagination;
+import com.fullcycle.admin.catalog.infrastructure.category.persistence.CategoryJpaEntity;
 import com.fullcycle.admin.catalog.infrastructure.category.persistence.CategoryRepository;
 import org.springframework.stereotype.Component;
 
@@ -21,8 +22,8 @@ public class CategoryMySQLGateway implements CategoryGateway {
     }
 
     @Override
-    public Category create(Category category) {
-        throw new UnsupportedOperationException("Not yet implemented");
+    public Category create(final Category category) {
+        return this.categoryRepository.save(CategoryJpaEntity.from(category)).toAggregate();
     }
 
     @Override
