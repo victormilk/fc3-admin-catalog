@@ -131,4 +131,33 @@ class CategoryMySQLGatewayTest {
 
         assertEquals(0, categoryRepository.count());
     }
+
+    @Test
+    void givenAPrePersistedCategoryAndValidCategoryID_whenCallsFindById_thenShouldReturnCategory() {
+        final var expectedName = "Films";
+        final var expectedDescription = "The most popular category";
+        final var expectedIsActive = true;
+
+        final var category = Category.create(expectedName, expectedDescription, expectedIsActive);
+
+        assertEquals(0, categoryRepository.count());
+
+        categoryRepository.saveAndFlush(CategoryJpaEntity.from(category));
+
+        assertEquals(1, categoryRepository.count());
+
+        final var opPersistedCategory = categoryGateway.findBy(category.getId());
+        assertTrue(opPersistedCategory.isPresent());
+
+        final var persistedCategory = opPersistedCategory.get();
+
+        assertEquals(category.getId(), persistedCategory.getId());
+        assertEquals(expectedName, persistedCategory.getName());
+        assertEquals(expectedDescription, persistedCategory.getDescription());
+        assertEquals(expectedIsActive, persistedCategory.isActive());
+        assertEquals(category.getCreatedAt(), persistedCategory.getCreatedAt());
+        assertEquals(category.getUpdatedAt(), persistedCategory.getUpdatedAt());
+        assertEquals(category.getDeletedAt(), persistedCategory.getDeletedAt());
+        assertNull(persistedCategory.getDeletedAt());
+    }
 }
