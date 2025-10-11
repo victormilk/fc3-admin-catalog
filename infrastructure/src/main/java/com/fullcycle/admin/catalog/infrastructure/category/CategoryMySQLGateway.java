@@ -37,7 +37,7 @@ public class CategoryMySQLGateway implements CategoryGateway {
     }
 
     @Override
-    public Category update(Category category) {
+    public Category update(final Category category) {
         return this.save(category);
     }
 
