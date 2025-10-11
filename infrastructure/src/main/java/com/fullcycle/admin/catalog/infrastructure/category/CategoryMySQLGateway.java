@@ -35,8 +35,9 @@ public class CategoryMySQLGateway implements CategoryGateway {
     }
 
     @Override
-    public Optional<Category> findBy(CategoryID id) {
-        return Optional.empty();
+    public Optional<Category> findBy(final CategoryID id) {
+        return this.categoryRepository.findById(id.getValue())
+                .map(CategoryJpaEntity::toAggregate);
     }
 
     @Override
