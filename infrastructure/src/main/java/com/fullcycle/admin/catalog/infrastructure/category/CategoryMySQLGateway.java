@@ -27,8 +27,11 @@ public class CategoryMySQLGateway implements CategoryGateway {
     }
 
     @Override
-    public void deleteBy(CategoryID id) {
-
+    public void deleteBy(final CategoryID id) {
+        final var idValue = id.getValue();
+        if (this.categoryRepository.existsById(idValue)) {
+            this.categoryRepository.deleteById(idValue);
+        }
     }
 
     @Override
