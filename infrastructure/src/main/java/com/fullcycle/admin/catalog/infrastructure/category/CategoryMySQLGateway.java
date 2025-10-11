@@ -23,7 +23,7 @@ public class CategoryMySQLGateway implements CategoryGateway {
 
     @Override
     public Category create(final Category category) {
-        return this.categoryRepository.save(CategoryJpaEntity.from(category)).toAggregate();
+        return this.save(category);
     }
 
     @Override
@@ -38,11 +38,15 @@ public class CategoryMySQLGateway implements CategoryGateway {
 
     @Override
     public Category update(Category category) {
-        return null;
+        return this.save(category);
     }
 
     @Override
     public Pagination<Category> findAll(CategorySearchQuery query) {
         return null;
+    }
+
+    private Category save(final Category category) {
+        return this.categoryRepository.save(CategoryJpaEntity.from(category)).toAggregate();
     }
 }
