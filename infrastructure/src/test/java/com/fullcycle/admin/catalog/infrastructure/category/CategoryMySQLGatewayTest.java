@@ -2,11 +2,13 @@ package com.fullcycle.admin.catalog.infrastructure.category;
 
 import com.fullcycle.admin.catalog.domain.category.Category;
 import com.fullcycle.admin.catalog.infrastructure.MySQLGatewayTest;
+import com.fullcycle.admin.catalog.infrastructure.category.persistence.CategoryJpaEntity;
 import com.fullcycle.admin.catalog.infrastructure.category.persistence.CategoryRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
@@ -53,5 +55,46 @@ class CategoryMySQLGatewayTest {
         assertEquals(category.getCreatedAt(), persistedCategory.getCreatedAt());
         assertEquals(category.getUpdatedAt(), persistedCategory.getUpdatedAt());
         assertEquals(category.getDeletedAt(), persistedCategory.getDeletedAt());
+    }
+
+    @Test
+    void givenAValidCategory_whenCallsUpdate_thenShouldReturnAUpdatedCategory() {
+        final var expectedName = "Films";
+        final var expectedDescription = "The most popular category";
+        final var expectedIsActive = true;
+
+        final var category = Category.create("Film", null, expectedIsActive);
+
+        assertEquals(0, categoryRepository.count());
+
+        categoryRepository.saveAndFlush(CategoryJpaEntity.from(category));
+
+        assertEquals(1, categoryRepository.count());
+
+        final var updatedCategory = category.clone().update(expectedName, expectedDescription, expectedIsActive);
+        final var actualCategory = categoryGateway.update(updatedCategory);
+
+        assertEquals(category.getId(), actualCategory.getId());
+        assertEquals(expectedName, actualCategory.getName());
+        assertEquals(expectedDescription, actualCategory.getDescription());
+        assertEquals(expectedIsActive, actualCategory.isActive());
+        assertEquals(category.getCreatedAt(), actualCategory.getCreatedAt());
+        assertTrue(actualCategory.getUpdatedAt().isAfter(category.getUpdatedAt()));
+        assertEquals(category.getDeletedAt(), actualCategory.getDeletedAt());
+        assertNull(actualCategory.getDeletedAt());
+
+        final var opPersistedCategory = categoryRepository.findById(actualCategory.getId().getValue());
+        assertTrue(opPersistedCategory.isPresent());
+
+        final var persistedCategory = opPersistedCategory.get();
+
+        assertEquals(category.getId().getValue(), persistedCategory.getId());
+        assertEquals(expectedName, persistedCategory.getName());
+        assertEquals(expectedDescription, persistedCategory.getDescription());
+        assertEquals(expectedIsActive, persistedCategory.isActive());
+        assertEquals(category.getCreatedAt(), persistedCategory.getCreatedAt());
+        assertTrue(persistedCategory.getUpdatedAt().isAfter(category.getUpdatedAt()));
+        assertEquals(category.getDeletedAt(), persistedCategory.getDeletedAt());
+        assertNull(actualCategory.getDeletedAt());
     }
 }
