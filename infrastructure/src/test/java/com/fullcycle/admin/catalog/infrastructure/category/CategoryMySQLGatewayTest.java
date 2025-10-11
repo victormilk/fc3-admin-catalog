@@ -160,4 +160,13 @@ class CategoryMySQLGatewayTest {
         assertEquals(category.getDeletedAt(), persistedCategory.getDeletedAt());
         assertNull(persistedCategory.getDeletedAt());
     }
+
+    @Test
+    void givenAValidCategoryIDNotStored_whenCallsFindById_thenShouldReturnEmpty() {
+        assertEquals(0, categoryRepository.count());
+
+        final var opPersistedCategory = categoryGateway.findBy(CategoryID.from("empty"));
+
+        assertTrue(opPersistedCategory.isEmpty());
+    }
 }
