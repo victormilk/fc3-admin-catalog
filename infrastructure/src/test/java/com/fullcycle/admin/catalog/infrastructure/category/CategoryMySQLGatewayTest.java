@@ -1,6 +1,7 @@
 package com.fullcycle.admin.catalog.infrastructure.category;
 
 import com.fullcycle.admin.catalog.domain.category.Category;
+import com.fullcycle.admin.catalog.domain.category.CategoryID;
 import com.fullcycle.admin.catalog.infrastructure.MySQLGatewayTest;
 import com.fullcycle.admin.catalog.infrastructure.category.persistence.CategoryJpaEntity;
 import com.fullcycle.admin.catalog.infrastructure.category.persistence.CategoryRepository;
@@ -105,5 +106,29 @@ class CategoryMySQLGatewayTest {
         assertTrue(persistedCategory.getUpdatedAt().isAfter(category.getUpdatedAt()));
         assertEquals(category.getDeletedAt(), persistedCategory.getDeletedAt());
         assertNull(actualCategory.getDeletedAt());
+    }
+
+    @Test
+    void givenAPrePersistedCategoryAndValidCategoryID_whenCallsDeleteBy_thenShouldDeleteCategory() {
+        final var category = Category.create("Films", null, true);
+
+        assertEquals(0, categoryRepository.count());
+
+        categoryRepository.saveAndFlush(CategoryJpaEntity.from(category));
+
+        assertEquals(1, categoryRepository.count());
+
+        categoryGateway.deleteBy(category.getId());
+
+        assertEquals(0, categoryRepository.count());
+    }
+
+    @Test
+    void givenAnInvalidCategoryID_whenCallsDeleteBy_thenShouldBeOk() {
+        assertEquals(0, categoryRepository.count());
+
+        categoryGateway.deleteBy(CategoryID.from("invalid-id"));
+
+        assertEquals(0, categoryRepository.count());
     }
 }
